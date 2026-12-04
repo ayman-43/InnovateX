@@ -1,6 +1,7 @@
 // Storage abstraction: uses Supabase PostgreSQL when DATABASE_URL is configured,
 // with optional local JSON fallback when INNOVATEX_USE_FILE_STORE=1 (for isolated tests).
 import crypto from 'crypto';
+import dns from 'dns';
 import fs from 'fs';
 import path from 'path';
 import pg from 'pg';
@@ -191,18 +192,82 @@ export function createStore({ rootDir, dataDir, idPrefix = 'INN', defaultFee = 1
     };
   }
 
-  // Supabase PostgreSQL Pool
+  // Supabase PostgreSQL Pool (with automatic IPv4 Supavisor pooler fallback for Render / Vercel)
   const connStr = process.env.DATABASE_URL;
   const isLocalPg = /localhost|127\.0\.0\.1/.test(connStr);
-  const pool = new Pool({
-    connectionString: connStr,
-    ssl: isLocalPg ? false : { rejectUnauthorized: false },
-    max: 10,
-    idleTimeoutMillis: 30_000,
-    connectionTimeoutMillis: 12_000,
-  });
+  function createPoolFromUrl(urlStr) {
+    return new Pool({
+      connectionString: urlStr,
+      ssl: isLocalPg ? false : { rejectUnauthorized: false },
+      max: 10,
+      idleTimeoutMillis: 30_000,
+      connectionTimeoutMillis: 12_000,
+    });
+  }
+  let pool = createPoolFromUrl(connStr);
+
+  async function ensureReachablePool() {
+    try {
+      await pool.query('SELECT 1');
+      return;
+    } catch (err) {
+      const codes = [err?.code, ...(Array.isArray(err?.errors) ? err.errors.map((e) => e?.code) : [])].filter(Boolean);
+      const isNetUnreachable = codes.some((c) => ['ENETUNREACH', 'EHOSTUNREACH', 'ETIMEDOUT', 'EAI_AGAIN'].includes(c))
+        || /ENETUNREACH|EHOSTUNREACH|ETIMEDOUT/i.test(String(err?.message || ''));
+      if (!isNetUnreachable) throw err;
+
+      let parsed;
+      try { parsed = new URL(connStr); } catch { throw err; }
+      const hostMatch = parsed.hostname.match(/^db\.([a-z0-9]+)\.supabase\.co$/i);
+      if (!hostMatch) throw err;
+
+      dns.setDefaultResultOrder('ipv4first');
+      const ref = hostMatch[1];
+      const baseUser = decodeURIComponent(parsed.username || 'postgres');
+      const poolUser = baseUser.includes('.') ? baseUser : `${baseUser}.${ref}`;
+      const password = decodeURIComponent(parsed.password || '');
+      const database = (parsed.pathname || '/postgres').replace(/^\//, '') || 'postgres';
+
+      const hosts = [
+        process.env.SUPABASE_POOLER_HOST,
+        'aws-1-ap-south-1.pooler.supabase.com',
+        'aws-0-ap-south-1.pooler.supabase.com',
+        'aws-1-ap-southeast-1.pooler.supabase.com',
+        'aws-0-ap-southeast-1.pooler.supabase.com',
+        'aws-1-us-east-1.pooler.supabase.com',
+        'aws-0-us-east-1.pooler.supabase.com',
+        'aws-1-eu-central-1.pooler.supabase.com',
+        'aws-0-eu-central-1.pooler.supabase.com',
+      ].filter(Boolean);
+
+      for (const h of hosts) {
+        const cand = new Pool({
+          host: h,
+          port: 5432,
+          user: poolUser,
+          password,
+          database,
+          ssl: { rejectUnauthorized: false },
+          max: 10,
+          idleTimeoutMillis: 30_000,
+          connectionTimeoutMillis: 6_000,
+        });
+        try {
+          await cand.query('SELECT 1');
+          console.log(`Supabase IPv6 direct host unreachable (${codes.join(',') || 'net'}); connected via IPv4 pooler ${h}:5432`);
+          await pool.end().catch(() => {});
+          pool = cand;
+          return;
+        } catch {
+          await cand.end().catch(() => {});
+        }
+      }
+      throw err;
+    }
+  }
 
   async function init() {
+    await ensureReachablePool();
     await pool.query(`
       CREATE SEQUENCE IF NOT EXISTS innovatex_team_seq START 1;
 
