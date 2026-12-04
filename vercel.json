@@ -1,0 +1,25 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "buildCommand": "node scripts/build-static.mjs",
+  "outputDirectory": "dist-public",
+  "functions": {
+    "api/index.mjs": {
+      "maxDuration": 30,
+      "includeFiles": "{pages/**,server/**,js/event.js,js/qr.js}"
+    }
+  },
+  "rewrites": [
+    { "source": "/art/(.*)", "destination": "/images/$1" },
+    { "source": "/api/(.*)", "destination": "/api/index.mjs" },
+    { "source": "/register", "destination": "/api/index.mjs" },
+    { "source": "/register.html", "destination": "/api/index.mjs" },
+    { "source": "/admin", "destination": "/api/index.mjs" },
+    { "source": "/admin.html", "destination": "/api/index.mjs" },
+    { "source": "/organizer", "destination": "/api/index.mjs" },
+    { "source": "/auth", "destination": "/api/index.mjs" },
+    { "source": "/pass", "destination": "/api/index.mjs" },
+    { "source": "/yg/(.*)", "destination": "/api/index.mjs" },
+    { "source": "/", "destination": "/api/index.mjs" }
+  ]
+}

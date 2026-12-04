@@ -2,6 +2,7 @@
 // sees a hydration mismatch. Re-applied by a MutationObserver if React re-renders any of it.
 (function () {
   var NAME = (window.HACKATHON && window.HACKATHON.name) || 'InnovateX';
+  var FEE = (window.HACKATHON && window.HACKATHON.feeLabel) || '₹12,500';
   var DESC = 'InnovateX is a 24-hour hackathon, co-partnered with AWS, at SG Balekundri Institute of Technology, Belagavi, on 21–22 December 2026.';
   var SWAPS = [
     [/Yugaantar 2026/g, NAME + ' 2026'],
@@ -142,7 +143,7 @@
       [/Some events are open|eligibility is listed per event/, 'Students from any college with a valid college ID, in teams of four.'],
       [/each event's page|event's form/, 'Register as a team on this site. Sign in, then fill in the hackathon registration form.'],
       [/When and where|27 to 29|Day 0|Electronic City/, NAME + ' runs 21–22 December 2026 at SG Balekundri Institute of Technology, Belagavi. Reporting is at 1:00 PM on 21 December, followed by the inaugural function at 2:00 PM; the event closes at 12:00 PM on 22 December. Lunch is not provided.'],
-      [/Each event page shows its fee/, 'Fee details are on the registration form.'],
+      [/Each event page shows its fee/, 'Registration fee is ' + FEE + ' per team of four. Payment is completed on the registration form.'],
       [/Each event page shows its prize pool/, 'Yes. The prize pool is ₹30,000, presented at the valedictory ceremony on 22 December.']
     ];
     document.querySelectorAll('#faq p').forEach(function (p) {

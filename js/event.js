@@ -5,6 +5,8 @@ window.HACKATHON = {
   venue: 'SG Balekundri Institute of Technology, Belagavi',
   partner: 'AWS',
   prizePool: '₹30,000',
+  feeAmount: 1,
+  feeLabel: '₹1',
   teamSize: 4,
   checkIn: '1:00 PM, 21 December 2026'
 };

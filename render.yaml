@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: innovatex-2026
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: DATABASE_URL
+        sync: false
+      - key: MERCHANT_UPI_ID
+        sync: false
+      - key: MERCHANT_PAYEE_NAME
+        value: AMOL KUMBHAR
+      - key: ADMIN_KEY
+        sync: false
+      - key: BREVO_SENDER_NAME
+        value: InnovateX SGBIT
+      - key: BREVO_API_KEY_1
+        sync: false
+      - key: BREVO_SENDER_EMAIL_1
+        sync: false
+      - key: BREVO_API_KEY_2
+        sync: false
+      - key: BREVO_SENDER_EMAIL_2
+        sync: false

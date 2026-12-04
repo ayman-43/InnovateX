@@ -15,6 +15,7 @@
 <link rel="stylesheet" href="/_next/static/chunks/1oiu91l50lubj.css"/>
 <link rel="stylesheet" href="/css/register.css"/>
 <script src="/js/event.js"></script>
+<script src="/js/qr.js" defer></script>
 <script src="/js/register.js" defer></script>
 </head>
 <body class="pixel-theme rg-body">
@@ -28,10 +29,11 @@
     <div class="rg-kicker"><span data-dates></span> · Belagavi</div>
     <h1 class="rg-title">Register your team</h1>
     <p class="rg-lead">Teams of exactly four students. One registration per team, filled in by the team leader.
-      The problem statement is drawn on the day, so there is nothing to submit in advance.</p>
+      Registration fee is <b data-fee>₹12,500</b> per team, paid via UPI after entering your team details.</p>
     <ul class="rg-facts">
       <li class="rg-fact"><b>24</b><span>Hours</span></li>
       <li class="rg-fact"><b>4</b><span>Members per team</span></li>
+      <li class="rg-fact"><b class="rg-fee" data-fee>₹12,500</b><span>Team fee</span></li>
       <li class="rg-fact"><b data-prize>₹30,000</b><span>Prize pool</span></li>
       <li class="rg-fact"><b class="rg-aws">aws</b><span>Co-partner</span></li>
     </ul>
@@ -78,21 +80,52 @@
       <label class="rg-check"><input type="checkbox" name="agreeStudents" required/>
         <span>All four members are current students with a valid college ID.</span></label>
       <label class="rg-check"><input type="checkbox" name="agreeRules" required/>
-        <span>We accept the rules: Phase 01 is fully offline, all code is written during the hackathon (no pre-built projects), no commits after the 8:00 AM code freeze on 22 December, and our git history may be audited.</span></label>
+        <span>We accept the rules and the <b data-fee>₹12,500</b> per-team registration fee: Phase 01 is fully offline, all code is written during the hackathon (no pre-built projects), no commits after the 8:00 AM code freeze on 22 December, and our git history may be audited.</span></label>
       <label class="rg-check"><input type="checkbox" name="agreeContact" required/>
         <span>The organisers may contact the team leader by email and phone about this event.</span></label>
     </fieldset>
 
     <div class="rg-submit">
-      <button type="submit" class="rg-btn" id="rg-btn">Submit registration</button>
+      <button type="submit" class="rg-btn" id="rg-btn">Continue to UPI payment · <span data-fee>₹1</span></button>
       <p class="rg-help">Your progress is saved in this browser until you submit.</p>
     </div>
   </form>
 
+  <section class="rg-card rg-pay" id="rg-pay" hidden tabindex="-1" aria-labelledby="rg-pay-title">
+    <div class="rg-step"><span>04</span> Complete UPI Payment</div>
+    <div class="rg-alert" id="rg-pay-alert" role="alert" hidden></div>
+
+    <div class="rg-pay-grid">
+      <div class="rg-pay-summary">
+        <div class="rg-pay-label">Amount payable</div>
+        <div class="rg-pay-amt" id="rg-pay-amt">₹1.00</div>
+        <div class="rg-pay-sub" id="rg-pay-payee">Pay to InnovateX SGBIT</div>
+
+        <dl class="rg-pay-meta">
+          <dt>Team ID</dt><dd id="rg-pay-team-id">—</dd>
+          <dt>Team</dt><dd id="rg-pay-team-name">—</dd>
+          <dt>Order ID</dt><dd id="rg-pay-order-id">—</dd>
+          <dt>Status</dt><dd><span class="rg-pill" id="rg-pay-status-pill">Pending</span></dd>
+        </dl>
+
+        <div class="rg-timer-box" id="rg-timer-box">
+          <div class="rg-timer" id="rg-timer">--:--</div>
+          <div class="rg-timer-note">Complete UPI payment before this order expires.</div>
+        </div>
+
+        <div class="rg-pay-reset">
+          <button type="button" class="rg-link-btn" id="rg-new-team">Start a different team registration</button>
+        </div>
+      </div>
+
+      <div class="rg-pay-action" id="rg-pay-action"></div>
+    </div>
+  </section>
+
   <section class="rg-card rg-done" id="rg-done" hidden tabindex="-1" aria-labelledby="rg-done-title">
-    <div class="rg-step"><span>✓</span> Registered</div>
+    <div class="rg-step"><span>✓</span> Registered &amp; Paid</div>
     <h2 id="rg-done-title" class="rg-title rg-title-sm">You're in, <span id="rg-done-team"></span>.</h2>
-    <p class="rg-lead">Your team ID is <b class="rg-id" id="rg-done-id"></b>. Keep it handy, you'll need it at the check-in desk.</p>
+    <p class="rg-lead">Your team ID is <b class="rg-id" id="rg-done-id"></b>. Payment of <b data-fee>₹12,500</b> is confirmed. Keep this ID handy for check-in.</p>
     <ol class="rg-next">
       <li><b>Check-in</b> opens at <span data-checkin></span>. All four members must report together.</li>
       <li><b>Bring</b> your physical college ID cards and a laptop with charger.</li>
@@ -102,6 +135,7 @@
     <div class="rg-submit">
       <a class="rg-btn" href="/#timeline">See the timeline</a>
       <a class="rg-btn rg-btn-ghost" href="/">Back to home</a>
+      <button type="button" class="rg-btn rg-btn-ghost" id="rg-done-another">Register another team</button>
     </div>
   </section>
 </main>

@@ -1,0 +1,13 @@
+{
+  "name": "innovatex-hackathon",
+  "version": "1.0.0",
+  "private": true,
+  "description": "InnovateX 2026 hackathon website, registration, UPI gateway, and admin portal",
+  "scripts": {
+    "start": "node server/serve.mjs"
+  },
+  "dependencies": {
+    "jsqr": "^1.4.0",
+    "pg": "^8.16.0"
+  }
+}

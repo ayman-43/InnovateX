@@ -1,5 +1,8 @@
-# Team registrations (personal data) - never commit
+# Team registrations (personal data) and secrets - never commit
 data/
+.env
+dist-public/
+.vercel/
 
 node_modules/
 .DS_Store

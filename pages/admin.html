@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<meta name="robots" content="noindex,nofollow"/>
+<title>InnovateX Admin · Teams, Payments &amp; Brevo Emails</title>
+<link rel="icon" href="/favicon.ico" sizes="32x32"/>
+<link rel="stylesheet" href="/css/admin.css"/>
+<script src="/js/jsQR.js" defer></script>
+<script src="/js/admin.js" defer></script>
+</head>
+<body class="adm-body">
+  <header class="adm-topbar">
+    <div class="adm-brand">
+      <span class="adm-logo">InnovateX</span>
+      <span class="adm-badge">Admin Portal</span>
+      <span class="adm-db-pill" id="adm-db-pill">Connecting…</span>
+    </div>
+    <div class="adm-top-actions">
+      <a class="adm-btn adm-btn-ghost" href="/register" target="_blank" rel="noopener">Registration Site</a>
+      <button type="button" class="adm-btn adm-btn-ghost" id="adm-csv-btn">Export CSV</button>
+      <button type="button" class="adm-btn adm-btn-primary" id="adm-refresh-btn">Refresh</button>
+    </div>
+  </header>
+
+  <main class="adm-wrap">
+    <section class="adm-lock card" id="adm-lock" hidden>
+      <h2>Admin Authentication Required</h2>
+      <p>Enter your <code>ADMIN_KEY</code> from <code>.env</code> to view and edit registrations &amp; payments.</p>
+      <form id="adm-lock-form" class="adm-lock-form">
+        <input type="password" id="adm-key-input" placeholder="Enter ADMIN_KEY" required/>
+        <button type="submit" class="adm-btn adm-btn-primary">Unlock Admin</button>
+      </form>
+    </section>
+
+    <div id="adm-alert" class="adm-alert" role="alert" hidden></div>
+    <div id="adm-notice" class="adm-notice" role="status" hidden></div>
+
+    <section class="adm-kpis" id="adm-kpis"></section>
+
+    <section class="adm-controls card">
+      <div class="adm-search-wrap">
+        <input type="search" id="adm-search" placeholder="Search team ID, team name, USN, email, phone, college, UTR, or coupon code…"/>
+      </div>
+      <div class="adm-tabs" id="adm-tabs" role="tablist">
+        <button type="button" class="adm-tab is-active" data-filter="all">All</button>
+        <button type="button" class="adm-tab" data-filter="review">UTR Review</button>
+        <button type="button" class="adm-tab" data-filter="paid">Paid</button>
+        <button type="button" class="adm-tab" data-filter="pending">Pending</button>
+        <button type="button" class="adm-tab" data-filter="expired">Expired</button>
+      </div>
+      <form class="adm-coupon-form" id="adm-coupon-form">
+        <input type="text" id="adm-coupon-input" placeholder="Scan / enter Food Coupon Code (e.g. INN001-M1-DIN-…)" autocomplete="off"/>
+        <button type="submit" class="adm-btn adm-btn-success">Verify &amp; Redeem</button>
+        <button type="button" class="adm-btn adm-btn-cyan" id="adm-scan-btn">Scan QR (Camera)</button>
+      </form>
+    </section>
+
+    <section class="adm-table-card card">
+      <div class="adm-table-scroll">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th>Team</th>
+              <th>College &amp; Emails Sent</th>
+              <th>Members (Name · USN · Email · Phone · Food Coupons)</th>
+              <th>Payment, UTR &amp; Screenshot</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adm-tbody">
+            <tr><td colspan="5" class="adm-empty">Loading teams from database…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="adm-modal" id="adm-modal" hidden role="dialog" aria-modal="true" aria-labelledby="adm-modal-title">
+    <div class="adm-modal-backdrop" data-close-modal></div>
+    <div class="adm-modal-panel card">
+      <div class="adm-modal-head">
+        <div>
+          <span class="adm-kicker" id="adm-edit-team-id">INN-001</span>
+          <h2 id="adm-modal-title">Edit Team, Members &amp; Payment</h2>
+        </div>
+        <button type="button" class="adm-btn adm-btn-ghost" data-close-modal>Close ✕</button>
+      </div>
+      <div id="adm-modal-alert" class="adm-alert" hidden></div>
+      <form id="adm-edit-form" class="adm-edit-form" novalidate>
+        <fieldset class="adm-fieldset">
+          <legend>Team &amp; Fee Info</legend>
+          <div class="adm-grid">
+            <label class="adm-field">Team Name<input name="teamName" required maxlength="40"/></label>
+            <label class="adm-field">College / Institution<input name="institution" required maxlength="120"/></label>
+            <label class="adm-field">City<input name="city" required maxlength="60"/></label>
+            <label class="adm-field">Referral Source<input name="source" maxlength="40"/></label>
+            <label class="adm-field">Team Fee (₹)<input name="feeAmount" type="number" min="0" max="1000000" required/></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="adm-fieldset">
+          <legend>Payment &amp; UTR Details</legend>
+          <div class="adm-grid">
+            <label class="adm-field">Payment Status
+              <select name="payStatus">
+                <option value="pending">pending</option>
+                <option value="review">review</option>
+                <option value="paid">paid</option>
+                <option value="expired">expired</option>
+              </select>
+            </label>
+            <label class="adm-field">Order Amount (₹)<input name="payAmount" type="number" min="0" max="1000000" required/></label>
+            <label class="adm-field">Confirmed UTR / Ref<input name="payUtr" maxlength="32" placeholder="12-digit UTR"/></label>
+            <label class="adm-field">Submitted UTR<input name="paySubmittedUtr" maxlength="32"/></label>
+            <label class="adm-field">Payer UPI / Note<input name="payPayerUpi" maxlength="80"/></label>
+            <label class="adm-field">Verified By<input name="payVerifiedBy" maxlength="40" placeholder="utr_review / admin_edit"/></label>
+            <label class="adm-field adm-span-all">Review Note<input name="payReviewNote" maxlength="200"/></label>
+          </div>
+        </fieldset>
+
+        <div id="adm-edit-members" class="adm-edit-members"></div>
+
+        <div class="adm-modal-foot">
+          <button type="button" class="adm-btn adm-btn-danger" id="adm-delete-btn">Delete Team</button>
+          <div style="display:flex;gap:.65rem;flex-wrap:wrap">
+            <button type="button" class="adm-btn adm-btn-ghost" data-close-modal>Cancel</button>
+            <button type="submit" class="adm-btn adm-btn-primary" id="adm-save-btn">Save Changes to Database</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="adm-modal" id="adm-shot-modal" hidden role="dialog" aria-modal="true" aria-labelledby="adm-shot-title">
+    <div class="adm-modal-backdrop" data-close-shot></div>
+    <div class="adm-modal-panel adm-shot-panel card">
+      <div class="adm-modal-head">
+        <div>
+          <span class="adm-kicker" id="adm-shot-meta">INN-001</span>
+          <h2 id="adm-shot-title">Payment Screenshot Verification</h2>
+        </div>
+        <button type="button" class="adm-btn adm-btn-ghost" data-close-shot>Close ✕</button>
+      </div>
+      <div class="adm-shot-body">
+        <img id="adm-shot-img" alt="Uploaded UPI payment screenshot"/>
+      </div>
+      <div class="adm-modal-foot" id="adm-shot-actions"></div>
+    </div>
+  </div>
+
+  <div class="adm-modal" id="adm-scan-modal" hidden role="dialog" aria-modal="true" aria-labelledby="adm-scan-title">
+    <div class="adm-modal-backdrop" data-close-scan></div>
+    <div class="adm-modal-panel adm-shot-panel card">
+      <div class="adm-modal-head">
+        <div>
+          <span class="adm-kicker">Food Counter QR Verification</span>
+          <h2 id="adm-scan-title">Scan Dinner / Breakfast Coupon</h2>
+        </div>
+        <button type="button" class="adm-btn adm-btn-ghost" data-close-scan>Close ✕</button>
+      </div>
+      <div class="adm-scan-stage" id="adm-scan-stage">
+        <video id="adm-scan-video" playsinline muted></video>
+        <div class="adm-scan-frame" aria-hidden="true"></div>
+        <canvas id="adm-scan-canvas" hidden></canvas>
+      </div>
+      <div id="adm-scan-result" class="adm-scan-result">Starting camera…</div>
+      <div class="adm-modal-foot">
+        <label class="adm-btn adm-btn-ghost" style="cursor:pointer">
+          Scan from QR Image
+          <input type="file" id="adm-scan-file" accept="image/*" hidden/>
+        </label>
+        <div style="display:flex;gap:.5rem">
+          <button type="button" class="adm-btn adm-btn-primary" id="adm-scan-next" hidden>Scan Next Coupon</button>
+          <button type="button" class="adm-btn adm-btn-ghost" data-close-scan>Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
