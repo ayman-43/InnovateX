@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: innovatex-2026
+    name: innovatex-teams
     runtime: node
     plan: free
     buildCommand: npm install
@@ -9,14 +9,37 @@ services:
     envVars:
       - key: NODE_VERSION
         value: 22
+      - key: APP_ROLE
+        value: teams
       - key: DATABASE_URL
         sync: false
       - key: MERCHANT_UPI_ID
         sync: false
       - key: MERCHANT_PAYEE_NAME
         value: AMOL KUMBHAR
+
+  - type: web
+    name: innovatex-admin
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: APP_ROLE
+        value: admin
+      - key: PUBLIC_SITE_URL
+        sync: false
+      - key: DATABASE_URL
+        sync: false
       - key: ADMIN_KEY
         sync: false
+      - key: MERCHANT_UPI_ID
+        sync: false
+      - key: MERCHANT_PAYEE_NAME
+        value: AMOL KUMBHAR
       - key: BREVO_SENDER_NAME
         value: InnovateX SGBIT
       - key: BREVO_API_KEY_1

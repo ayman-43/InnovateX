@@ -40,6 +40,7 @@ code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size
   font-size: .85rem; font-weight: 600; cursor: pointer; text-decoration: none; transition: .15s ease; white-space: nowrap;
 }
 .adm-btn:disabled { opacity: .55; cursor: progress; }
+.adm-btn[hidden] { display: none; }
 .adm-btn-primary { background: var(--primary); color: #fff; }
 .adm-btn-primary:hover { background: var(--primary-hover); }
 .adm-btn-ghost { background: var(--surface-2); color: var(--text); border-color: var(--line); }

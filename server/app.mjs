@@ -243,7 +243,13 @@ export function createApp(rootDir) {
     const p = u.pathname;
 
     if (p === '/api/health' && req.method === 'GET') {
-      return sendJson(res, 200, { ok: true, database: store.backend, feeAmount: cfg.feeAmount });
+      return sendJson(res, 200, { ok: true, role: cfg.appRole, database: store.backend, feeAmount: cfg.feeAmount });
+    }
+
+    const isAdminApi = p.startsWith('/api/admin/') || p.startsWith('/api/organizer/') || p === '/api/registrations.csv';
+    const isTeamApi = p === '/api/register' || p.startsWith('/api/orders/') || p === '/api/payment/webhook';
+    if ((cfg.appRole === 'teams' && isAdminApi) || (cfg.appRole === 'admin' && isTeamApi)) {
+      return sendJson(res, 404, { ok: false, errors: ['Not found.'] });
     }
 
     if (p === '/api/payment/config' && req.method === 'GET') {
@@ -402,7 +408,14 @@ export function createApp(rootDir) {
       return sendJson(res, 200, {
         ok: true,
         database: store.backend,
-        config: { merchantUpiId: cfg.merchantUpiId, payeeName: cfg.payeeName, feeAmount: cfg.feeAmount, mode: cfg.mode },
+        config: {
+          appRole: cfg.appRole,
+          publicSiteUrl: cfg.publicSiteUrl || null,
+          merchantUpiId: cfg.merchantUpiId,
+          payeeName: cfg.payeeName,
+          feeAmount: cfg.feeAmount,
+          mode: cfg.mode,
+        },
         teams: list.map((r) => adminTeamView(r, cfg)),
       });
     }
@@ -632,8 +645,11 @@ export function createApp(rootDir) {
     return false;
   }
 
-  function mapPath(p) {
+  function mapPath(p, appRole) {
     if (p.includes('..') || p.includes('\\')) return null;
+    if (appRole === 'admin' && (p === '/' || p === '/index.html')) {
+      return path.join(ROOT, 'pages/admin.html');
+    }
     if (PAGES[p]) return path.join(ROOT, PAGES[p]);
     if (PUBLIC.has(p)) return path.join(ROOT, 'public', p);
     for (const [from, to] of PREFIX) if (p.startsWith(from)) return path.join(ROOT, to, p.slice(from.length));
@@ -648,27 +664,41 @@ export function createApp(rootDir) {
       return;
     }
     const cfg = getGatewayConfig(FEE_AMOUNT);
-    if ((u.pathname === '/admin' || u.pathname === '/admin.html') && !cfg.organizerKey && !isLocalDirect(req)) {
+    const p = u.pathname;
+    const isAdminPage = p === '/admin' || p === '/admin.html' || p === '/organizer'
+      || (cfg.appRole === 'admin' && (p === '/' || p === '/index.html'));
+    const isAdminAsset = p === '/css/admin.css' || p === '/js/admin.js' || p === '/js/jsQR.js';
+    const isTeamPage = p === '/register' || p === '/register.html' || p === '/auth' || p === '/pass';
+
+    if (cfg.appRole === 'teams' && (isAdminPage || isAdminAsset)) {
+      res.writeHead(404, { 'content-type': 'text/plain' });
+      return res.end('not found');
+    }
+    if (cfg.appRole === 'admin' && isTeamPage) {
+      res.writeHead(404, { 'content-type': 'text/plain' });
+      return res.end('not found');
+    }
+    if (isAdminPage && !cfg.organizerKey && !isLocalDirect(req)) {
       res.writeHead(403, { 'content-type': 'text/plain' });
       return res.end('forbidden (set ADMIN_KEY in environment variables for remote access)');
     }
-    if (u.pathname === '/organizer') {
-      res.writeHead(302, { location: '/admin' });
+    if (p === '/organizer') {
+      res.writeHead(302, { location: cfg.appRole === 'admin' ? '/' : '/admin' });
       return res.end();
     }
-    if (u.pathname === '/auth' || u.pathname === '/pass') {
+    if (p === '/auth' || p === '/pass') {
       res.writeHead(302, { location: '/register' });
       return res.end();
     }
-    if (u.pathname.startsWith('/yg/')) {
-      res.writeHead(u.pathname.endsWith('.js') ? 200 : 204, { 'content-type': 'text/javascript' });
+    if (p.startsWith('/yg/')) {
+      res.writeHead(p.endsWith('.js') ? 200 : 204, { 'content-type': 'text/javascript' });
       return res.end('');
     }
     if (u.searchParams.has('_rsc') || req.headers['rsc']) {
       res.writeHead(204, { 'content-type': 'text/plain' });
       return res.end();
     }
-    let f = mapPath(decodeURIComponent(u.pathname));
+    let f = mapPath(decodeURIComponent(p), cfg.appRole);
     if (!f) { res.writeHead(404, { 'content-type': 'text/plain' }); return res.end('not found'); }
     if (!f.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
     if (path.resolve(f).toLowerCase().startsWith(DATA_DIR.toLowerCase())) {

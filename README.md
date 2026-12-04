@@ -2,12 +2,12 @@
 
 24-hour hackathon at SG Balekundri Institute of Technology, Belagavi, co-partnered with AWS.
 
-## Features
+## Two Independent Frontends (Shared Backend & Supabase DB)
 
-- **Landing page (`/`)**: Event overview, schedule (`#timeline`), format/rules/contacts (`#rules`), and SGBIT campus map.
-- **Team registration & UPI checkout (`/register`)**: 4-member registration, dynamic UPI QR code (`js/qr.js`), 12-digit UTR + mandatory payment screenshot upload, and duplicate prevention.
-- **Admin portal (`/admin`)**: View/search/filter all teams, USNs, emails, UTRs, and payment screenshots; edit any team/member/payment record; approve/reject UTRs; send registration confirmation emails & personalized QR Dinner/Breakfast food coupons via dual-key Brevo failover; live camera + image QR coupon scanner.
-- **Database**: Supabase PostgreSQL (`teams`, `team_members`, `payment_orders` with Row Level Security enabled).
+This repository runs as **both** a unified local server (`APP_ROLE=all`) **or two separately deployed frontends** (`APP_ROLE=teams` and `APP_ROLE=admin`) sharing the exact same backend (`server/app.mjs`) and Supabase PostgreSQL database:
+
+- **Teams Frontend (`APP_ROLE=teams`):** Home (`/`), registration & UPI QR checkout with mandatory payment screenshot + 12-digit UTR (`/register`). All `/admin` and CSV endpoints return `404`.
+- **Admin Frontend (`APP_ROLE=admin`):** Serves the Admin Portal directly at `/` (and `/admin`), letting admins view/edit all team, USN, email, and payment screenshot records, approve/reject UTRs, send Brevo confirmation emails & Dinner/Breakfast QR food coupons, and scan/redeem coupons with the camera QR scanner.
 
 ## Local Development
 
@@ -19,32 +19,38 @@ cp .env.example .env   # fill in DATABASE_URL, MERCHANT_UPI_ID, BREVO_API_KEY_*,
 npm start
 ```
 
-Open:
 - Home: http://localhost:4173/
 - Registration: http://localhost:4173/register
 - Admin Portal: http://localhost:4173/admin
 
-## Deployment
+## Deploying Two Separate Frontends on Vercel
 
-### Render (Node Web Service)
-1. Push repository and create a Web Service from [render.yaml](render.yaml).
-2. Set environment variables (`DATABASE_URL` using the Supabase Session/Transaction Pooler IPv4 URI, `MERCHANT_UPI_ID`, `MERCHANT_PAYEE_NAME`, `ADMIN_KEY`, `BREVO_API_KEY_1`, `BREVO_SENDER_EMAIL_1`, `BREVO_API_KEY_2`, `BREVO_SENDER_EMAIL_2`).
-3. Health check runs on `/api/health`.
+Import this same GitHub repository into **two separate Vercel projects**:
 
-### Vercel (Serverless + Edge CDN)
-1. Import repository in Vercel ([vercel.json](vercel.json) runs `node scripts/build-static.mjs` into `dist-public/` and routes pages & `/api/*` to [api/index.mjs](api/index.mjs)).
-2. Add the same environment variables in Vercel Project Settings (**use Supabase IPv4 Transaction Pooler port `6543` for `DATABASE_URL`**).
-3. Always set a strong `ADMIN_KEY` in production so `/admin` and `/api/registrations.csv` require authentication.
+### 1. Public Teams Project (`innovatex-teams`)
+- **Framework Preset:** `Other` (uses [vercel.json](vercel.json))
+- **Environment Variables:**
+  - `APP_ROLE=teams`
+  - `DATABASE_URL=postgresql://postgres.<ref>:[URL-ENCODED-PASSWORD]@aws-1-ap-south-1.pooler.supabase.com:6543/postgres` *(use Supabase IPv4 Transaction Pooler port `6543`)*
+  - `MERCHANT_UPI_ID=...`
+  - `MERCHANT_PAYEE_NAME=...`
 
-## Folders
+### 2. Private Admin Project (`innovatex-admin`)
+- **Framework Preset:** `Other` (uses [vercel.json](vercel.json); `build-static.mjs` builds only admin assets)
+- **Environment Variables:**
+  - `APP_ROLE=admin`
+  - `PUBLIC_SITE_URL=https://innovatex-teams.vercel.app`
+  - `ADMIN_KEY=<strong-secret-passcode>` *(required for remote access)*
+  - `DATABASE_URL=postgresql://postgres.<ref>:[URL-ENCODED-PASSWORD]@aws-1-ap-south-1.pooler.supabase.com:6543/postgres`
+  - `MERCHANT_UPI_ID=...`, `MERCHANT_PAYEE_NAME=...`
+  - `BREVO_SENDER_NAME=InnovateX SGBIT`, `BREVO_API_KEY_1`, `BREVO_SENDER_EMAIL_1`, `BREVO_API_KEY_2`, `BREVO_SENDER_EMAIL_2`
 
-| Folder | Contents |
-|---|---|
-| `pages/` | `index.html`, `register.html`, `admin.html` |
-| `css/` | `pacific.css`, `timeline.css`, `details.css`, `register.css`, `admin.css` |
-| `js/` | `event.js`, `pacific.js`, `timeline.js`, `details.js`, `sgbit-campus.js`, `register.js`, `qr.js`, `admin.js`, `jsQR.js` |
-| `server/` | `app.mjs` (shared HTTP router/APIs), `serve.mjs` (Node/Render server), `db.mjs` (Supabase PostgreSQL), `gateway.mjs`, `email.mjs` |
-| `api/` | `index.mjs` (Vercel Serverless entrypoint) |
-| `scripts/` | `build-static.mjs` (Vercel static asset builder) |
-| `images/` & `framework/_next/` | Artwork, UPI badges, pre-built Next.js frontend bundles & fonts |
-| `public/` | Favicon, icons, `robots.txt` |
+*(If you prefer deploying both on one Vercel domain instead, leave `APP_ROLE` unset/`all` and set `ADMIN_KEY`.)*
+
+## Deploying on Render
+
+Use [render.yaml](render.yaml) (creates `innovatex-teams` and `innovatex-admin` Web Services) or create Web Services manually with:
+- **Build Command:** `npm install` (or `yarn`)
+- **Start Command:** `npm start` (or `node server.js` / `yarn start`)
+- **Health Check Path:** `/api/health`
+- **Database:** IPv4 Supavisor Pooler URI (`aws-1-ap-south-1.pooler.supabase.com:5432` or `:6543`); direct `db.<ref>.supabase.co` falls back automatically if IPv6 is unreachable.

@@ -167,6 +167,15 @@
       }
       allTeams = r.data.teams || [];
       DB_PILL.textContent = r.data.database === 'supabase_postgres' ? 'Supabase Connected' : 'Local JSON Store';
+      var regLink = document.getElementById('adm-reg-link');
+      if (regLink && r.data.config) {
+        if (r.data.config.publicSiteUrl) {
+          regLink.href = r.data.config.publicSiteUrl + '/register';
+          regLink.hidden = false;
+        } else if (r.data.config.appRole === 'admin') {
+          regLink.hidden = true;
+        }
+      }
       renderKpis(allTeams, r.data.config);
       renderTable();
     });

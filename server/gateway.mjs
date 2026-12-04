@@ -44,9 +44,14 @@ export function getGatewayConfig(defaultFeeAmount = 12500, defaultPayeeName = 'I
   const paytmMid = (process.env.PAYTM_BUSINESS_MID || '').trim();
   const paytmStatusUrl = (process.env.PAYTM_STATUS_URL || DEFAULT_PAYTM_STATUS_URL).trim();
   const organizerKey = (process.env.ADMIN_KEY || process.env.ORGANIZER_KEY || '').trim();
+  const rawRole = (process.env.APP_ROLE || 'all').trim().toLowerCase();
+  const appRole = ['teams', 'admin', 'all'].includes(rawRole) ? rawRole : 'all';
+  const publicSiteUrl = (process.env.PUBLIC_SITE_URL || '').trim().replace(/\/+$/, '');
 
   const useExternal = Boolean(gatewayUrl && apiKey && apiSecret);
   return {
+    appRole,
+    publicSiteUrl,
     mode: useExternal ? 'upi_gateway_saas' : 'native_upi',
     feeAmount: defaultFeeAmount,
     gatewayUrl,
