@@ -1,0 +1,44 @@
+/* InnovateX 24-hour hackathon rebrand. Hide the fest's concert sections; nothing here touches React-owned markup. */
+#star-night, #pro-shows, #days, #featured, #about .about-stats, a[href^="/events"], a[href="#featured"],
+a[href="#star-night"], a[href*="pro-shows"], a[href="#days"] { display: none !important; }
+/* Contact and social links belong to the original fest: hidden until InnovateX has its own */
+a[href*="yugaantar" i], footer a[href*="discord.gg"] { display: none !important; }
+
+/* Text wordmark that replaces the original logo image */
+.pc-wordmark { display: block; font-family: var(--font-display); font-weight: 400; line-height: .86; letter-spacing: .02em;
+  font-size: clamp(3rem, 13vw, 6rem); color: #ffd23f; text-align: center;
+  text-shadow: 0 .06em 0 #8a5a00, 0 .1em .25em rgba(0,0,0,.35); }
+@media (min-width: 640px) and (min-aspect-ratio: 5/4) { .pc-wordmark { font-size: clamp(4rem, 7.4vw, 9.5rem); } }
+.pc-navmark { font-family: var(--font-display); font-weight: 400; font-size: 1.6rem; line-height: 1; letter-spacing: .03em; color: #ffd23f;
+  text-shadow: 0 2px 0 #8a5a00; }
+@media (min-width: 1024px) { .pc-navmark { font-size: 2rem; } }
+.pc-footmark { display: block; font-family: var(--font-display); font-weight: 400; line-height: .9; letter-spacing: .02em;
+  font-size: clamp(2.4rem, 5vw, 3.6rem); color: #ffd23f; text-shadow: 0 .06em 0 #8a5a00; }
+
+/* AWS co-partner badge */
+.pc-partner { display: inline-flex; align-items: center; gap: .55rem; margin-top: .9rem; padding: .35rem .7rem;
+  border: 2px solid var(--line); background: var(--surface); box-shadow: var(--bevel, none);
+  font-family: var(--font-hud); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--text); }
+.pc-partner b { font-family: var(--font-display); font-weight: 400; font-size: 1.35rem; letter-spacing: .04em; line-height: 1;
+  text-transform: none; color: #ff9900; }
+
+/* Co-partner card inside the sponsors section */
+.pc-sponsor-card { margin: 1.5rem auto 0; max-width: 34rem; text-align: center; border: 2px solid var(--line);
+  background: var(--surface); box-shadow: var(--bevel, none); padding: 1.1rem 1.25rem; }
+.pc-sponsor-card .k { font-family: var(--font-hud); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent2); }
+.pc-sponsor-card .n { font-family: var(--font-display); font-size: 3rem; line-height: 1; margin-top: .3rem; color: #ff9900; }
+.pc-sponsor-card p { margin: .4rem 0 0; font-size: 15px; color: var(--muted-foreground, var(--text)); }
+
+/* Prize pool badge, next to the co-partner badge */
+.pc-badges { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-top: .9rem; }
+.pc-badges .pc-partner { margin-top: 0; }
+.pc-partner.pc-prize b { color: #a8e27c; }
+
+/* Header trimmed to the wordmark + Schedule */
+header [data-pc-hide], footer [data-pc-hide] { display: none !important; }
+footer a:not([href]) { cursor: text; }
+header :is(ul, li):has([data-pc-sched]) { display: flex !important; }
+header [data-pc-sched] { display: inline-flex !important; }
+
+/* Campus picture linked to /map, a page this site does not have: keep the picture, drop the link */
+#about a[href="/map"] { pointer-events: none; cursor: default; }

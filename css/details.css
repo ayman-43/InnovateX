@@ -1,0 +1,46 @@
+/* "How it works" + rules + contacts section. Same paper/pixel-card language as the timeline. */
+.dt-section { position: relative; }
+.dt-wrap { position: relative; margin: 0 auto; max-width: 87.5rem; }
+.dt-kicker { font-family: var(--font-hud); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted-foreground, var(--text)); }
+.dt-title { font-family: var(--font-display); font-size: clamp(2.6rem, 5.6vw, 4.6rem); line-height: .92; color: var(--text); margin: .4rem 0 0; font-weight: 400; }
+.dt-intro { margin-top: 1rem; max-width: 46rem; font-size: 16px; line-height: 1.5; color: var(--muted-foreground, var(--text)); }
+
+.dt-card { border: 2px solid var(--line); background: var(--surface); padding: 1.15rem 1.2rem 1.3rem; min-width: 0; }
+.dt-label { font-family: var(--font-hud); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent2); }
+.dt-h { font-family: var(--font-display); font-weight: 400; font-size: 1.9rem; line-height: .95; margin: .3rem 0 .9rem; color: var(--text); }
+.dt-card p { margin: 0; font-size: 15px; line-height: 1.5; color: var(--muted-foreground, var(--text)); }
+
+/* How it works: three steps */
+.dt-steps { margin: 2rem 0 0; padding: 0; list-style: none; display: grid; gap: 1.25rem; }
+@media (min-width: 900px) { .dt-steps { grid-template-columns: repeat(3, 1fr); } }
+.dt-step-n { display: inline-block; font-family: var(--font-hud); font-size: 11px; letter-spacing: .1em; padding: 2px 7px; background: var(--primary); color: var(--primary-foreground, #0b1f4b); border: 2px solid var(--line); }
+
+/* Bullet lists with pixel markers */
+.dt-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .65rem; }
+.dt-list li { position: relative; padding-left: 1.4rem; font-size: 15px; line-height: 1.5; color: var(--text); }
+.dt-list li::before { content: ""; position: absolute; left: 0; top: .45em; width: 9px; height: 9px; background: var(--primary); border: 2px solid var(--line); }
+.dt-list b { font-weight: 600; }
+.dt-no li::before { background: #ff6568; }
+
+.dt-grid { margin-top: 1.5rem; display: grid; gap: 1.25rem; }
+@media (min-width: 900px) { .dt-grid { grid-template-columns: 1fr 1fr; align-items: start; } }
+
+/* Judging criteria chips */
+.dt-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
+.dt-chip { font-family: var(--font-hud); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; padding: .35rem .6rem;
+  border: 2px solid var(--line); background: var(--surface2, var(--surface)); color: var(--text); }
+
+/* Bring / provided */
+.dt-pair { display: grid; gap: 1rem; }
+@media (min-width: 600px) { .dt-pair { grid-template-columns: 1fr 1fr; } }
+.dt-sub { font-family: var(--font-hud); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted-foreground, var(--text)); margin: 0 0 .6rem; }
+
+/* Contacts */
+.dt-contacts { margin-top: 1.25rem; }
+.dt-people { list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+@media (min-width: 700px) { .dt-people { grid-template-columns: repeat(3, 1fr); } }
+.dt-person { display: flex; flex-direction: column; gap: .2rem; padding: .8rem .9rem; border: 2px solid var(--line); background: var(--surface2, var(--surface)); }
+.dt-person b { font-family: var(--font-display); font-weight: 400; font-size: 1.45rem; line-height: 1; color: var(--text); }
+.dt-person a { font-family: var(--font-hud); font-size: 14px; letter-spacing: .06em; color: var(--accent2); text-decoration: underline; text-underline-offset: 4px; }
+.dt-person a:hover { color: var(--text); }
+.dt-person span { font-size: 13px; color: var(--muted-foreground, var(--text)); }

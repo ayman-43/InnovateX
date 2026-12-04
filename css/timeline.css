@@ -1,0 +1,73 @@
+/* Hackathon timeline: built on the site's own theme variables and pixel-card look */
+.tl-section { position: relative; }
+.tl-wrap { position: relative; margin: 0 auto; max-width: 87.5rem; }
+.tl-kicker { font-family: var(--font-hud); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted-foreground, var(--text)); }
+.tl-title { font-family: var(--font-display); font-size: clamp(2.6rem, 5.6vw, 4.6rem); line-height: .92; color: var(--text); margin: .4rem 0 0; font-weight: 400; }
+.tl-intro { margin-top: 1rem; max-width: 44rem; font-size: 16px; line-height: 1.5; color: var(--muted-foreground, var(--text)); }
+
+.tl-stats { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: .75rem; }
+.tl-stat { border: 2px solid var(--line); background: var(--surface); padding: .6rem .9rem; box-shadow: var(--bevel, none); }
+.tl-stat b { display: block; font-family: var(--font-display); font-size: 1.7rem; line-height: 1; font-weight: 400; color: var(--text); }
+.tl-stat span { font-family: var(--font-hud); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted-foreground, var(--text)); }
+
+.tl-grid { margin-top: 2rem; display: grid; gap: 1.5rem; }
+@media (min-width: 1100px) { .tl-grid { grid-template-columns: 1fr 1fr 1fr; align-items: start; } }
+
+.tl-col { border: 2px solid var(--line); background: var(--surface); padding: 1.1rem 1.1rem 1.25rem; box-shadow: var(--bevel, none); }
+.tl-col-head { border-bottom: 2px dashed var(--line); padding-bottom: .8rem; margin-bottom: 1rem; }
+.tl-col-label { font-family: var(--font-hud); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent2); }
+.tl-col-title { font-family: var(--font-display); font-size: 1.9rem; line-height: .95; margin-top: .3rem; color: var(--text); }
+.tl-col-sub { margin-top: .35rem; font-size: 14px; color: var(--muted-foreground, var(--text)); }
+
+.tl-list { list-style: none; margin: 0; padding: 0 0 0 1.4rem; position: relative; }
+.tl-list::before { content: ""; position: absolute; left: .35rem; top: .4rem; bottom: .4rem; width: 4px;
+  background: repeating-linear-gradient(to bottom, var(--line) 0 8px, transparent 8px 12px); }
+.tl-item { position: relative; padding-bottom: 1.15rem; }
+.tl-item:last-child { padding-bottom: 0; }
+.tl-item::before { content: ""; position: absolute; left: -1.35rem; top: .3rem; width: 12px; height: 12px;
+  background: var(--primary); border: 2px solid var(--line); }
+.tl-time { font-family: var(--font-hud); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground, var(--text)); }
+.tl-tag { display: inline-block; margin-left: .4rem; padding: 1px 6px; font-family: var(--font-hud); font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+  border: 2px solid var(--line); background: var(--surface2); color: var(--text); vertical-align: 1px; }
+.tl-item h3 { margin: .3rem 0 0; font-family: var(--font-display); font-weight: 400; font-size: 1.45rem; line-height: 1; color: var(--text); }
+.tl-item p { margin: .35rem 0 0; font-size: 15px; line-height: 1.45; color: var(--muted-foreground, var(--text)); }
+
+/* Phase 02: the night sprint column uses the site's dark night palette */
+.tl-col.tl-night { background: #0b1838; border-color: #24407a; color: #e9eefc; }
+.tl-col.tl-night .tl-col-head { border-color: #24407a; }
+.tl-col.tl-night .tl-col-label { color: #6ad5e7; }
+.tl-col.tl-night .tl-col-title, .tl-col.tl-night h3 { color: #f3f0e2; }
+.tl-col.tl-night .tl-col-sub, .tl-col.tl-night p, .tl-col.tl-night .tl-time { color: #b8c4e6; }
+.tl-col.tl-night .tl-list::before { background: repeating-linear-gradient(to bottom, #24407a 0 8px, transparent 8px 12px); }
+.tl-col.tl-night .tl-item::before { background: #6ad5e7; border-color: #24407a; }
+.tl-col.tl-night .tl-tag { background: #13254f; border-color: #24407a; color: #e9eefc; }
+.tl-clock { margin-top: .9rem; font-family: var(--font-display); font-size: 3.2rem; line-height: 1; color: #a8e27c; }
+.tl-clock small { display: block; font-family: var(--font-hud); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #b8c4e6; margin-top: .3rem; }
+
+.tl-note { margin-top: 1.25rem; font-size: 14px; color: var(--muted-foreground, var(--text)); }
+
+/* Schedule popup: opened from any "Schedule" link */
+html.tl-modal-open, html.tl-modal-open body { overflow: hidden; }
+.tl-modal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.tl-modal[hidden] { display: none; }
+.tl-modal-backdrop { position: absolute; inset: 0; background: rgba(8, 14, 34, .72); opacity: 0; transition: opacity .2s ease; }
+.tl-modal-panel { position: relative; width: min(100%, 92rem); max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain;
+  background: var(--bg, #f3efe1); border: 2px solid var(--line); box-shadow: var(--bevel, none); padding: 2.25rem 1.5rem 1.75rem;
+  transform: translateY(12px); opacity: 0; transition: transform .22s ease, opacity .22s ease; }
+@media (min-width: 768px) { .tl-modal-panel { padding: 2.5rem 2.25rem 2rem; } }
+.tl-modal.is-open .tl-modal-backdrop { opacity: 1; }
+.tl-modal.is-open .tl-modal-panel { transform: none; opacity: 1; }
+.tl-modal-close { position: sticky; top: 0; float: right; margin: -1.25rem -.5rem 0 1rem; z-index: 1; min-height: 44px; padding: 0 14px;
+  font-size: 12px; letter-spacing: .12em; text-transform: uppercase; cursor: pointer;
+  border: 2px solid var(--line); background: var(--surface); color: var(--text); }
+.tl-modal-close:hover { background: var(--surface2); }
+.tl-modal-close:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+.tl-modal .tl-wrap { max-width: none; }
+@media (prefers-reduced-motion: reduce) { .tl-modal-backdrop, .tl-modal-panel { transition: none; } }
+
+/* Fest Pass removed: hidden (not deleted) so React's DOM stays intact. Covers nav, mobile menu and footer. */
+li:has(> a[href="/pass"]), a[href="/pass"], a[href^="/pass?"], a[href^="/pass#"] { display: none !important; }
+
+/* "Our new campus" image -> SGBIT campus map: hide the old aerial until sgbit-campus.js swaps it. */
+#about img[src*="about-campus"]:not([data-sgbit]), #about img[srcset*="about-campus"]:not([data-sgbit]) { visibility: hidden; }
+#about img[data-sgbit] { image-rendering: pixelated; object-fit: cover; }

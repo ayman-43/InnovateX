@@ -1,0 +1,7 @@
+# Team registrations (personal data) - never commit
+data/
+
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
